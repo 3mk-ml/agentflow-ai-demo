@@ -1,0 +1,111 @@
+{
+  "id": "af03AppointmentBooking",
+  "name": "AF-03 — Appointment Booking",
+  "nodes": [
+    {
+      "id": "ceafe458-585d-4b47-9d73-d5f92807ee44",
+      "name": "Authenticated request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agentflow/appointment-booking",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "afWebhookCredential",
+          "name": "AgentFlow chat webhook"
+        }
+      },
+      "webhookId": "78cb42e1-3fa3-4080-879b-f1e5b5d6d8ea"
+    },
+    {
+      "id": "7e03fa38-dbda-4cff-9cf4-8f7e052267aa",
+      "name": "Execute validated business action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3000/api/tools/book_appointment",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        300,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "afInternalCredential",
+          "name": "AgentFlow internal API"
+        }
+      },
+      "retryOnFail": false,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "46f85650-037d-4d61-b9fc-a5bac3f34b37",
+      "name": "Return response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "position": [
+        700,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Authenticated request": {
+      "main": [
+        [
+          {
+            "node": "Execute validated business action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute validated business action": {
+      "main": [
+        [
+          {
+            "node": "Return response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "af99ErrorMonitoring",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "tags": [],
+  "versionId": "db465b5c-bfcf-4ac5-baa2-0fcc9f426ade"
+}

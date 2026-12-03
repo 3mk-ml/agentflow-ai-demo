@@ -1,0 +1,137 @@
+{
+  "id": "af99ErrorMonitoring",
+  "name": "AF-99 — Error Monitoring",
+  "nodes": [
+    {
+      "id": "cc5d6e86-7462-40a1-a0d1-eaacdaa73341",
+      "name": "Workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "8bc031be-0b75-4f7c-93f8-dd8f6e0e8d86",
+      "name": "Persist structured error",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3000/api/tools/record_error",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({workflowName: $json.workflow.name, executionId: $json.execution?.id, message: $json.execution?.error?.message ?? $json.trigger?.error?.message ?? \"Unknown workflow error\"}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        300,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "afInternalCredential",
+          "name": "AgentFlow internal API"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "2429ce80-42d3-4074-ae7e-b8853e25e9d0",
+      "name": "Authenticated test event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agentflow/error-monitoring-test",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        180
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "afWebhookCredential",
+          "name": "AgentFlow chat webhook"
+        }
+      },
+      "webhookId": "8faed8a2-44b6-407c-ba3d-2cf02ca5db03"
+    },
+    {
+      "id": "29b7d946-13d7-408f-9848-5bded3154bb8",
+      "name": "Persist controlled test error",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3000/api/tools/record_error",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({workflowName: \"AF-99 — Controlled Test\", message: $json.body.message ?? \"Controlled workflow verification\", retryable: false}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        300,
+        180
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "afInternalCredential",
+          "name": "AgentFlow internal API"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Workflow error": {
+      "main": [
+        [
+          {
+            "node": "Persist structured error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authenticated test event": {
+      "main": [
+        [
+          {
+            "node": "Persist controlled test error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "tags": [],
+  "versionId": "b2bff15f-d675-4f2e-a5b4-40280aeb205a"
+}

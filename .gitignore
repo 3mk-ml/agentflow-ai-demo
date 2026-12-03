@@ -1,0 +1,20 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.runtime/
+.npm-cache/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.agentflow/
+
+# Separate confidential project; not part of AgentFlow.
+/tijara-agent/
+
+# Generated local evidence and service logs.
+tests/*-results.json
+*.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

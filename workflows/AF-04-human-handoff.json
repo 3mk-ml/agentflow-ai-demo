@@ -1,0 +1,111 @@
+{
+  "id": "af04HumanHandoff",
+  "name": "AF-04 — Human Handoff",
+  "nodes": [
+    {
+      "id": "a6a5d818-40c1-4c36-a553-079f6ab53bf2",
+      "name": "Authenticated request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agentflow/human-handoff",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "afWebhookCredential",
+          "name": "AgentFlow chat webhook"
+        }
+      },
+      "webhookId": "6a842045-d126-4da7-9648-fd31024feeda"
+    },
+    {
+      "id": "b28e9d0d-c2f5-4740-9ad6-bc68fe31484c",
+      "name": "Execute validated business action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3000/api/tools/request_human_handoff",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "position": [
+        300,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "afInternalCredential",
+          "name": "AgentFlow internal API"
+        }
+      },
+      "retryOnFail": false,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "20d71a2d-1dd5-4e55-8b86-0f4dd1fba9d5",
+      "name": "Return response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "position": [
+        700,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Authenticated request": {
+      "main": [
+        [
+          {
+            "node": "Execute validated business action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute validated business action": {
+      "main": [
+        [
+          {
+            "node": "Return response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "af99ErrorMonitoring",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "tags": [],
+  "versionId": "bb6e88ce-f847-458b-b0c4-e0569f7aba30"
+}
